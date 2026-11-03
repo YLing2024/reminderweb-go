@@ -13,7 +13,7 @@ all: build
 
 # 前端产物；构建后由根包 go:embed 打进二进制。
 $(WEB_DIST):
-	cd web && npm install --no-audit --no-fund && npm run build
+	cd web && pnpm install --frozen-lockfile && pnpm run build
 
 web: $(WEB_DIST)
 
