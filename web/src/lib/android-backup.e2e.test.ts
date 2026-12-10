@@ -1,6 +1,10 @@
 /**
  * 真安卓加密备份端到端回归（M3.1 §D）。
  *
+ * ⚠️ 本文件断言的是**某一份特定真机备份**的具体内容（标题含 "Backup"、主题 PURPLE、
+ * 种子 -10071900、第一条无 repeatInfo 等），换一份备份就会失败，属预期行为。
+ * 验证**通用互通性**请用 `android-backup.interop.test.ts`（任意备份都可跑）。
+ *
  * 备份文件为负责人真机导出，只读引用，**不入库**：运行前用环境变量指向它即可，
  * 例如：
  *   REMINDER_ANDROID_BACKUP_ZIP=/root/.../android-backup.zip npx vitest run src/lib/android-backup.e2e.test.ts
