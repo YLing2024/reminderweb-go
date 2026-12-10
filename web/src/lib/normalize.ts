@@ -136,6 +136,23 @@ export function normalizeReminderItem(raw: unknown): ReminderItem {
   out.customFontShadowEnabled = asBoolean(source.customFontShadowEnabled, false);
   out.customFontStrokeEnabled = asBoolean(source.customFontStrokeEnabled, false);
   out.customFontStrokeColor = asString(source.customFontStrokeColor, '');
+  // 液态/光栅玻璃参数：Web 不实现视觉，但必须读入并按上游默认值补齐，导出时原样带回。
+  out.cardBackgroundGlassRefraction = asNumber(source.cardBackgroundGlassRefraction, 0.24);
+  out.cardBackgroundGlassTransparency = asNumber(source.cardBackgroundGlassTransparency, 1);
+  out.cardBackgroundGlassBlur = asNumber(source.cardBackgroundGlassBlur, 12);
+  out.customFontGlassRefraction = asNumber(source.customFontGlassRefraction, 0.24);
+  out.customFontGlassTransparency = asNumber(source.customFontGlassTransparency, 0.7);
+  out.customFontGlassBlur = asNumber(source.customFontGlassBlur, 4);
+  out.customFontGlassTheme = asString(source.customFontGlassTheme, 'DARK');
+  out.customGlassBlur = asNumber(source.customGlassBlur, 12);
+  out.customGlassDensity = asNumber(source.customGlassDensity, 0.13);
+  out.customGlassRefraction = asNumber(source.customGlassRefraction, 0.3);
+  out.customGlassHighlight = asNumber(source.customGlassHighlight, 0.6);
+  // 回收站 / 保险柜：本期不做 UI，但字段形状与上游 ReminderItem.kt 对齐。
+  out.isInRecycleBin = asBoolean(source.isInRecycleBin, false);
+  out.recycleBinTime = asNumber(source.recycleBinTime, 0);
+  out.isInSafe = asBoolean(source.isInSafe, false);
+  out.safeTime = asNumber(source.safeTime, 0);
   return out;
 }
 

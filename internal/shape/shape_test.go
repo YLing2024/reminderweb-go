@@ -11,9 +11,10 @@ func TestNormalizeReminderFillsDefaultsAndKeepsUnknown(t *testing.T) {
 		"title":                      "生日",
 		"date":                       "2026-05-05",
 		"type":                       "BIRTHDAY",
-		"customGlassBlur":            12, // 安卓端未来/液态玻璃参数
+		"customGlassBlur":            12, // 已纳入已知字段，按数值归一化
 		"notificationTimes":          []any{},
 		"cardBackgroundGlassEnabled": true,
+		"liquidGlassFutureField":     map[string]any{"a": 1},
 	})
 	if out["date"] != "2026-05-05" {
 		t.Fatalf("date = %v", out["date"])
@@ -24,11 +25,60 @@ func TestNormalizeReminderFillsDefaultsAndKeepsUnknown(t *testing.T) {
 	if out["endDate"] != nil {
 		t.Fatalf("endDate 缺省应为 nil，得到 %v", out["endDate"])
 	}
-	if out["customGlassBlur"] != 12 {
-		t.Fatalf("未知字段被丢弃：%v", out["customGlassBlur"])
+	if out["customGlassBlur"] != 12.0 {
+		t.Fatalf("已知数值字段归一化错误：%v", out["customGlassBlur"])
+	}
+	if _, ok := out["liquidGlassFutureField"]; !ok {
+		t.Fatal("未知字段被丢弃")
 	}
 	if out["isLunar"] != false {
 		t.Fatalf("isLunar 缺省应为 false")
+	}
+}
+
+func TestNormalizeReminderFillsUpstreamGlassAndBinDefaults(t *testing.T) {
+	// 对齐上游 ReminderItem.kt：缺省时补齐液态玻璃参数与回收站/保险柜字段，
+	// 已知值不得被默认值覆盖。
+	out := NormalizeReminder(map[string]any{
+		"id":                         1,
+		"date":                       "2026-01-01",
+		"customGlassBlur":            18.0,
+		"isInRecycleBin":             true,
+		"recycleBinTime":             int64(1700000000000),
+		"customFontGlassTheme":       "LIGHT",
+		"customGlassDensity":         0.5,
+		"cardBackgroundGlassBlur":    20.0,
+		"cardBackgroundGlassEnabled": false,
+	})
+	if out["customGlassBlur"] != 18.0 {
+		t.Fatalf("已知 customGlassBlur 被覆盖：%v", out["customGlassBlur"])
+	}
+	if out["isInRecycleBin"] != true {
+		t.Fatalf("isInRecycleBin 未保留：%v", out["isInRecycleBin"])
+	}
+	if out["recycleBinTime"] != int64(1700000000000) {
+		t.Fatalf("recycleBinTime 未保留：%v", out["recycleBinTime"])
+	}
+	if out["customFontGlassTheme"] != "LIGHT" {
+		t.Fatalf("customFontGlassTheme 未保留：%v", out["customFontGlassTheme"])
+	}
+	if out["customGlassDensity"] != 0.5 {
+		t.Fatalf("customGlassDensity 未保留：%v", out["customGlassDensity"])
+	}
+	// 其余缺省值按上游默认补齐。
+	defaults := DefaultReminderFields()
+	for _, key := range []string{
+		"cardBackgroundGlassRefraction", "cardBackgroundGlassTransparency", "cardBackgroundGlassBlur",
+		"customFontGlassRefraction", "customFontGlassTransparency", "customFontGlassBlur",
+		"customGlassDensity", "customGlassRefraction", "customGlassHighlight",
+		"isInSafe", "safeTime",
+	} {
+		if _, ok := defaults[key]; !ok {
+			t.Fatalf("默认字段表缺少 %s", key)
+		}
+	}
+	if out["isInSafe"] != false || out["safeTime"] != int64(0) {
+		t.Fatalf("保险柜缺省值错误：isInSafe=%v safeTime=%v", out["isInSafe"], out["safeTime"])
 	}
 }
 

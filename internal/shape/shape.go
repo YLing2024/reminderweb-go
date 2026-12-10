@@ -61,6 +61,23 @@ func DefaultReminderFields() map[string]any {
 		"customFontShadowEnabled":    false,
 		"customFontStrokeEnabled":    false,
 		"customFontStrokeColor":      "",
+		// 安卓 ReminderItem.kt 的液态/光栅玻璃默认值（Web/服务端不渲染，但必须补齐并带回）。
+		"cardBackgroundGlassRefraction":   0.24,
+		"cardBackgroundGlassTransparency": 1.0,
+		"cardBackgroundGlassBlur":         12.0,
+		"customFontGlassRefraction":       0.24,
+		"customFontGlassTransparency":     0.7,
+		"customFontGlassBlur":             4.0,
+		"customFontGlassTheme":            "DARK",
+		"customGlassBlur":                 12.0,
+		"customGlassDensity":              0.13,
+		"customGlassRefraction":           0.3,
+		"customGlassHighlight":            0.6,
+		// 回收站 / 保险柜：后续独立任务实现 UI，这里保持与上游一致的形状与默认值。
+		"isInRecycleBin": false,
+		"recycleBinTime": int64(0),
+		"isInSafe":       false,
+		"safeTime":       int64(0),
 	}
 }
 
@@ -227,6 +244,22 @@ func NormalizeReminder(raw any) map[string]any {
 	out["customFontShadowEnabled"] = asBoolean(source["customFontShadowEnabled"], false)
 	out["customFontStrokeEnabled"] = asBoolean(source["customFontStrokeEnabled"], false)
 	out["customFontStrokeColor"] = asString(source["customFontStrokeColor"], "")
+	// 液态/光栅玻璃参数：未知时补上游默认值，已知时原样保留，保证导出不丢字段。
+	out["cardBackgroundGlassRefraction"] = asNumber(source["cardBackgroundGlassRefraction"], 0.24)
+	out["cardBackgroundGlassTransparency"] = asNumber(source["cardBackgroundGlassTransparency"], 1.0)
+	out["cardBackgroundGlassBlur"] = asNumber(source["cardBackgroundGlassBlur"], 12.0)
+	out["customFontGlassRefraction"] = asNumber(source["customFontGlassRefraction"], 0.24)
+	out["customFontGlassTransparency"] = asNumber(source["customFontGlassTransparency"], 0.7)
+	out["customFontGlassBlur"] = asNumber(source["customFontGlassBlur"], 4.0)
+	out["customFontGlassTheme"] = asString(source["customFontGlassTheme"], "DARK")
+	out["customGlassBlur"] = asNumber(source["customGlassBlur"], 12.0)
+	out["customGlassDensity"] = asNumber(source["customGlassDensity"], 0.13)
+	out["customGlassRefraction"] = asNumber(source["customGlassRefraction"], 0.3)
+	out["customGlassHighlight"] = asNumber(source["customGlassHighlight"], 0.6)
+	out["isInRecycleBin"] = asBoolean(source["isInRecycleBin"], false)
+	out["recycleBinTime"] = asInteger(source["recycleBinTime"], 0)
+	out["isInSafe"] = asBoolean(source["isInSafe"], false)
+	out["safeTime"] = asInteger(source["safeTime"], 0)
 	return out
 }
 

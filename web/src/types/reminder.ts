@@ -64,17 +64,25 @@ export interface ReminderItem {
   customFontStrokeColor: string;
 
   /* --- 以下为安卓端液态/光栅玻璃参数：Web 不实现，导入导出原样保留 --- */
-  cardBackgroundGlassRefraction?: number;
-  cardBackgroundGlassTransparency?: number;
-  cardBackgroundGlassBlur?: number;
-  customFontGlassRefraction?: number;
-  customFontGlassTransparency?: number;
-  customFontGlassBlur?: number;
-  customFontGlassTheme?: string;
-  customGlassBlur?: number;
-  customGlassDensity?: number;
-  customGlassRefraction?: number;
-  customGlassHighlight?: number;
+  cardBackgroundGlassRefraction: number;
+  cardBackgroundGlassTransparency: number;
+  cardBackgroundGlassBlur: number;
+  customFontGlassRefraction: number;
+  customFontGlassTransparency: number;
+  customFontGlassBlur: number;
+  customFontGlassTheme: string;
+  customGlassBlur: number;
+  customGlassDensity: number;
+  customGlassRefraction: number;
+  customGlassHighlight: number;
+
+  /* --- 回收站 / 保险柜：本期不实现 UI，但字段必须与上游一致并原样保留 --- */
+  isInRecycleBin: boolean;
+  /** 进入回收站时间（epoch 毫秒；不在回收站为 0）。 */
+  recycleBinTime: number;
+  isInSafe: boolean;
+  /** 进入保险柜时间（epoch 毫秒；不在保险柜为 0）。 */
+  safeTime: number;
 
   /** 同步元数据：最后一次修改时间（epoch 毫秒）；仅用于服务器同步，不进备份包。 */
   updatedAt?: number;
@@ -170,6 +178,23 @@ export function defaultReminderFields(): ReminderItem {
     customFontShadowEnabled: false,
     customFontStrokeEnabled: false,
     customFontStrokeColor: '',
+    // 安卓 ReminderItem.kt 的液态/光栅玻璃默认值（Web 不渲染，但必须补齐/带回）。
+    cardBackgroundGlassRefraction: 0.24,
+    cardBackgroundGlassTransparency: 1,
+    cardBackgroundGlassBlur: 12,
+    customFontGlassRefraction: 0.24,
+    customFontGlassTransparency: 0.7,
+    customFontGlassBlur: 4,
+    customFontGlassTheme: 'DARK',
+    customGlassBlur: 12,
+    customGlassDensity: 0.13,
+    customGlassRefraction: 0.3,
+    customGlassHighlight: 0.6,
+    // 回收站 / 保险柜默认值；本期不实现页面，但形状与上游一致。
+    isInRecycleBin: false,
+    recycleBinTime: 0,
+    isInSafe: false,
+    safeTime: 0,
   };
 }
 

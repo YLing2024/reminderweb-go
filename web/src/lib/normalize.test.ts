@@ -74,6 +74,33 @@ describe('normalizeReminderItem 完整缺省归一化', () => {
     expect(normalized.liquidGlassFutureField).toEqual({ a: 1, b: ['x', 'y'] });
   });
 
+  it('液态玻璃与回收站/保险柜字段按 ReminderItem.kt 默认补齐，已知值保留', () => {
+    const normalized = normalizeReminderItem({
+      ...SEVEN_FIELD_ITEM,
+      customGlassBlur: 18,
+      customFontGlassTheme: 'LIGHT',
+      isInRecycleBin: true,
+      recycleBinTime: 1700000000000,
+      isInSafe: true,
+      safeTime: 1710000000000,
+    });
+    expect(normalized.cardBackgroundGlassRefraction).toBe(0.24);
+    expect(normalized.cardBackgroundGlassTransparency).toBe(1);
+    expect(normalized.cardBackgroundGlassBlur).toBe(12);
+    expect(normalized.customFontGlassRefraction).toBe(0.24);
+    expect(normalized.customFontGlassTransparency).toBe(0.7);
+    expect(normalized.customFontGlassBlur).toBe(4);
+    expect(normalized.customGlassBlur).toBe(18);
+    expect(normalized.customFontGlassTheme).toBe('LIGHT');
+    expect(normalized.customGlassDensity).toBe(0.13);
+    expect(normalized.customGlassRefraction).toBe(0.3);
+    expect(normalized.customGlassHighlight).toBe(0.6);
+    expect(normalized.isInRecycleBin).toBe(true);
+    expect(normalized.recycleBinTime).toBe(1700000000000);
+    expect(normalized.isInSafe).toBe(true);
+    expect(normalized.safeTime).toBe(1710000000000);
+  });
+
   it('非对象输入也能得到一份安全默认值', () => {
     const normalized = normalizeReminderItem(undefined);
     expect(normalized.type).toBe('ANNUAL');
