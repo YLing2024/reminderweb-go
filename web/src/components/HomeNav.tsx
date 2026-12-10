@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowDownIcon, ArrowUpIcon, CakeIcon } from './icons';
+import { ArrowDownIcon, ArrowUpIcon, CakeIcon, CalendarIcon } from './icons';
 import styles from './HomeNav.module.css';
 
 export type HomeCategory = 'COUNTDOWN' | 'COUNTUP' | 'BIRTHDAY';
@@ -14,10 +14,16 @@ export function HomeNav({
   category,
   onChange,
   hidden = false,
+  onOpenCalendar,
 }: {
   category: HomeCategory;
   onChange: (next: HomeCategory) => void;
   hidden?: boolean;
+  /**
+   * 可选：提供后追加「日历」入口（对齐上游首页 pager 的日历页）。
+   * 日历不是首页分类，因此独立成项、不参与 category 选中态。
+   */
+  onOpenCalendar?: () => void;
 }) {
   return (
     <nav className={`${styles.nav} ${hidden ? styles.navHidden : ''}`} aria-label="首页分类">
@@ -36,6 +42,14 @@ export function HomeNav({
           </button>
         );
       })}
+      {onOpenCalendar !== undefined && (
+        <button type="button" className={styles.item} onClick={onOpenCalendar}>
+          <span className={styles.icon}>
+            <CalendarIcon width={22} height={22} />
+          </span>
+          <span className={styles.label}>日历</span>
+        </button>
+      )}
     </nav>
   );
 }

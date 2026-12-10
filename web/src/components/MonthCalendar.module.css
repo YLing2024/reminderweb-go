@@ -1,0 +1,178 @@
+/*
+ * 月历网格样式（对齐上游 MonthCalendar.kt 的取色与几何口径）。
+ * 展开态固定 356px（6 行 × 56 + 上下 10），5 行月由 space-evenly 分摊；
+ * 收缩态 76px（单行 56 + 上下 10）。列宽用 minmax(0, 1fr) 保证 375px 无横向溢出。
+ */
+.surface {
+  width: 100%;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--md-sys-color-surface-variant) 50%, transparent);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.weekdayRow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 4px 8px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: 56px;
+  align-content: space-evenly;
+  height: 356px;
+  padding: 10px 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: height 0.2s ease;
+}
+
+.gridCollapsed {
+  height: 76px;
+  grid-auto-rows: 56px;
+  align-content: center;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 52px;
+  box-sizing: border-box;
+  margin: 2px 0;
+  padding: 3px 0 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.cell:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+}
+
+/* 今天：强调色填充方块；选中日：强调色描边（互不覆盖）。 */
+.today {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.selected {
+  border-color: var(--md-sys-color-primary);
+}
+
+.outside {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 35%, transparent);
+}
+
+.weekend {
+  color: var(--md-sys-color-primary);
+}
+
+.dayNumber {
+  /* 15px 而非 16px：375px 下两格数字约 15px 宽，右上角 14px「休/班」徽标才不压住末位数字。 */
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.today .dayNumber {
+  font-weight: 700;
+}
+
+.subLabel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* 节气 / 公历节日 / 农历节日 / 法定节假日一律强调色，仅普通农历日保持灰色。 */
+.subEmphasis {
+  color: var(--md-sys-color-primary);
+}
+
+.today .subLabel {
+  color: color-mix(in srgb, var(--md-sys-color-on-primary) 90%, transparent);
+}
+
+.outside .subLabel {
+  color: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 35%, transparent);
+}
+
+.dot {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--md-sys-color-on-surface-variant);
+}
+
+.today .dot {
+  background: var(--md-sys-color-on-primary);
+}
+
+/* 休 / 班徽标：上游为 7sp 小圆，Web 受可见字号下限约束放大到 14px。 */
+.badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.badgeOff {
+  background: #43a047;
+}
+
+.badgeWork {
+  background: #f57c00;
+}
+
+.handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.handleBar {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 40%, transparent);
+}

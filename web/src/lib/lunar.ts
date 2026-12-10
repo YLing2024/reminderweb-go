@@ -150,6 +150,50 @@ export function lunarDisplay(date: LocalDate): LunarDisplay {
   };
 }
 
+/*
+ * 以下查询对齐上游 tyme4kt 的 `SolarDay` / `LunarDay` 能力：
+ * - `jieQiOfDay` 等价 `solar.getTerm()` 的交节当天判定（tyme 返回「所在节气」，
+ *   MonthCalendar 用 `term.getSolarDay() == solar` 过滤，这里 lunar-javascript
+ *   的 `getJieQi()` 只在交节当天返回名称，语义一致）；
+ * - `solarFestivals` / `lunarFestivals` 对应 `solar.getFestival()` /
+ *   `lunarDay.getFestival()`，lunar-javascript 以数组返回，调用方取首个；
+ * - `dayYiJi` 对应 `SixtyCycleDay.getRecommends()/getAvoids()`；
+ * - `ganZhiTriple` 对应年/月/日三柱与生肖（立春分界由库内部保证）。
+ * 这些函数都要求 `isLunarReady()` 为真，调用方由 `LunarGate` 兜底。
+ */
+
+/** 当天交节名（如「立冬」）；非交节日为空字符串。 */
+export function jieQiOfDay(date: LocalDate): string {
+  return lj().Solar.fromYmd(date.year, date.month, date.day).getLunar().getJieQi();
+}
+
+/** 公历节日列表；无节日为空数组。 */
+export function solarFestivals(date: LocalDate): string[] {
+  return lj().Solar.fromYmd(date.year, date.month, date.day).getFestivals();
+}
+
+/** 农历节日列表；无节日为空数组。 */
+export function lunarFestivals(date: LocalDate): string[] {
+  return lj().Solar.fromYmd(date.year, date.month, date.day).getLunar().getFestivals();
+}
+
+/** 黄历宜忌：返回 [宜, 忌] 两组词。 */
+export function dayYiJi(date: LocalDate): [string[], string[]] {
+  const lunar = lj().Solar.fromYmd(date.year, date.month, date.day).getLunar();
+  return [lunar.getDayYi(), lunar.getDayJi()];
+}
+
+/** 年/月/日干支与生肖（年柱按立春分界，供日历详情卡「干支三柱」行使用）。 */
+export function ganZhiTriple(date: LocalDate): { year: string; month: string; day: string; zodiac: string } {
+  const lunar = lj().Solar.fromYmd(date.year, date.month, date.day).getLunar();
+  return {
+    year: lunar.getYearInGanZhi(),
+    month: lunar.getMonthInGanZhi(),
+    day: lunar.getDayInGanZhi(),
+    zodiac: lunar.getYearShengXiao(),
+  };
+}
+
 export interface LunarMonthOption {
   /** 负数表示闰月。 */
   month: number;

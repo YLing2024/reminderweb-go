@@ -156,7 +156,12 @@ export default function HomePage() {
 
   return (
     <div className={styles.page}>
-      <HomeNav category={category} onChange={setCategory} hidden={navHidden || !categoryEnabled} />
+      <HomeNav
+        category={category}
+        onChange={setCategory}
+        hidden={navHidden || !categoryEnabled}
+        onOpenCalendar={() => navigate('/calendar')}
+      />
 
       <div className={styles.content}>
         <header className={`${styles.topBar} ${topHidden ? styles.topBarHidden : ''}`}>

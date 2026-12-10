@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowBackIcon, SaveIcon, ChevronRightIcon, PlusIcon, CloseIcon } from '../components/icons';
 import { IconButton, Toggle } from '../components/ui';
 import { createReminderItem, type NotificationTime, type ReminderItem, type ReminderType, type RepeatUnit } from '../types/reminder';
@@ -11,7 +11,7 @@ import {
   lunarToSolar,
   solarToLunar,
 } from '../lib/lunar';
-import { parseLocalDate, toISODate, todayLocalDate, type LocalDate } from '../lib/local-date';
+import { parseLocalDate, toISODate, todayLocalDate, tryParseLocalDate, type LocalDate } from '../lib/local-date';
 import { applyTypeDefaults } from '../lib/reminder-rules';
 import { useReminderStore } from '../store/useReminderStore';
 import styles from './EditPage.module.css';
@@ -46,6 +46,7 @@ function notificationSummary(item: ReminderItem): string {
 
 export default function EditPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams<{ id: string }>();
   const reminders = useReminderStore((state) => state.reminders);
   const tags = useReminderStore((state) => state.tags);
@@ -60,8 +61,19 @@ export default function EditPage() {
   );
   const isEditing = id !== undefined;
 
+  // 日历页「添加提醒」通过 `?date=YYYY-MM-DD` 预填所选日期；非法/缺失时回落到今天。
+  const presetDate = useMemo(() => {
+    const raw = new URLSearchParams(location.search).get('date');
+    return raw === null ? null : tryParseLocalDate(raw);
+  }, [location.search]);
+
   const [draft, setDraft] = useState<ReminderItem>(() =>
-    existing ?? createReminderItem({ title: '', date: toISODate(todayLocalDate()), type: 'ANNUAL' }),
+    existing
+      ?? createReminderItem({
+        title: '',
+        date: toISODate(presetDate ?? todayLocalDate()),
+        type: 'ANNUAL',
+      }),
   );
   const [showRepeat, setShowRepeat] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);

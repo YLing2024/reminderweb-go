@@ -5,6 +5,8 @@ declare module 'lunar-javascript' {
     getDay(): number;
     getWeek(): number;
     getWeekInChinese(): string;
+    /** 公历固定/周期节日（如「国庆节」「母亲节」），可能为空数组。 */
+    getFestivals(): string[];
     getLunar(): Lunar;
     toYmd(): string;
   }
@@ -16,8 +18,18 @@ declare module 'lunar-javascript' {
     getYearInGanZhi(): string;
     getYearInChinese(): string;
     getYearShengXiao(): string;
+    getMonthInGanZhi(): string;
+    getDayInGanZhi(): string;
     getMonthInChinese(): string;
     getDayInChinese(): string;
+    /** 农历节日（如「春节」「除夕」），可能为空数组。 */
+    getFestivals(): string[];
+    /** 当天为交节日时返回节气名（如「立冬」），否则返回空字符串。 */
+    getJieQi(): string;
+    /** 当天宜事项（黄历口径）。 */
+    getDayYi(): string[];
+    /** 当天忌事项（黄历口径）。 */
+    getDayJi(): string[];
     getSolar(): Solar;
   }
 

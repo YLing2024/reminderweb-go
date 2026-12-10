@@ -39,8 +39,11 @@ function endLocalDate(endDate: string | null | undefined): LocalDate | null {
   return tryParseLocalDate(endDate);
 }
 
-/** 周期开始日向前滚动一步（农历年/月用农历规则，日/周按公历）。 */
-function advancePeriodStart(currentDate: LocalDate, repeatInfo: RepeatInfo, isLunar: boolean): LocalDate {
+/**
+ * 周期开始日向前滚动一步（农历年/月用农历规则，日/周按公历）。
+ * 导出供日历事件枚举复用，保证与「下一次目标日」完全同一口径。
+ */
+export function advancePeriodStart(currentDate: LocalDate, repeatInfo: RepeatInfo, isLunar: boolean): LocalDate {
   const interval = repeatInfo.interval;
   if (!isLunar) {
     switch (repeatInfo.unit) {

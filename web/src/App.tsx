@@ -10,9 +10,11 @@ import HomePage from './pages/HomePage';
 import { useCloudAutoBackup } from './lib/cloud-auto';
 import { useNotificationScheduler } from './lib/notifications';
 import { useServerSync } from './lib/server-sync';
+import { useMobileSwipeNavigation } from './lib/useMobileSwipeNavigation';
 import { useReminderStore } from './store/useReminderStore';
 
 const EditPage = lazy(() => import('./pages/EditPage'));
+const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const DetailPage = lazy(() => import('./pages/DetailPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const TagPage = lazy(() => import('./pages/TagPage'));
@@ -33,6 +35,8 @@ export default function App() {
   useNotificationScheduler();
   useServerSync();
   useCloudAutoBackup();
+  // 移动端首页 ⇄ 日历横滑切换；月历内部网格通过 data-no-swipe 排除。
+  useMobileSwipeNavigation();
 
   return (
     <>
@@ -43,6 +47,7 @@ export default function App() {
             <ServerStatusBar />
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/calendar" element={<LunarGate><CalendarPage /></LunarGate>} />
               <Route path="/reminder/new" element={<LunarGate><EditPage /></LunarGate>} />
               <Route path="/reminder/:id/edit" element={<LunarGate><EditPage /></LunarGate>} />
               <Route path="/reminder/:id" element={<LunarGate><DetailPage /></LunarGate>} />

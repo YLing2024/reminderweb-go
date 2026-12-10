@@ -28,7 +28,8 @@ const ZODIAC_NAMES = [
 ] as const;
 const ZODIAC_THRESHOLDS = [19, 20, 19, 21, 20, 21, 22, 22, 22, 23, 23, 22, 22] as const;
 
-function getZodiacSign(month: number, day: number): string {
+/** 星座名（如「天秤座」）；与上游 `BirthdayCalculator.getZodiacSign` 同口径。 */
+export function getZodiacSign(month: number, day: number): string {
   const threshold = ZODIAC_THRESHOLDS[month - 1] ?? 19;
   if (day <= threshold) {
     return ZODIAC_NAMES[month - 1] ?? '摩羯座';
