@@ -30,8 +30,6 @@ declare module 'lunar-javascript' {
     getDayYi(): string[];
     /** 当天忌事项（黄历口径）。 */
     getDayJi(): string[];
-    /** 日干支（如「己巳」）。 */
-    getDayInGanZhi(): string;
     /** 月干支（节气分界）。 */
     getMonthInGanZhi(): string;
     /** 年干支（立春分界）。 */

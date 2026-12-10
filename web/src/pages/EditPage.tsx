@@ -62,15 +62,20 @@ export default function EditPage() {
   const isEditing = id !== undefined;
 
   // 日历页「添加提醒」通过 `?date=YYYY-MM-DD` 预填所选日期；非法/缺失时回落到今天。
+  // 黄历/择吉页另用 `?title=` 预填标题（如「宜·嫁娶」）。
   const presetDate = useMemo(() => {
     const raw = new URLSearchParams(location.search).get('date');
     return raw === null ? null : tryParseLocalDate(raw);
   }, [location.search]);
+  const presetTitle = useMemo(
+    () => new URLSearchParams(location.search).get('title') ?? '',
+    [location.search],
+  );
 
   const [draft, setDraft] = useState<ReminderItem>(() =>
     existing
       ?? createReminderItem({
-        title: '',
+        title: presetTitle,
         date: toISODate(presetDate ?? todayLocalDate()),
         type: 'ANNUAL',
       }),

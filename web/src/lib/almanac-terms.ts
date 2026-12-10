@@ -176,6 +176,9 @@ export const TERM_EXPLAIN: Readonly<Record<string, string>> = {
  * 上游把「剃头」「渡水」「造屋」也列进分类表（当前数据集不出现），此处照搬，
  * 避免未来库更新后无声落进 OTHER。
  */
+/**
+ * 术语 → 择吉分类。键覆盖日级数据全集；未收录的术语由 `tabooCategory` 回落 OTHER。
+ */
 export const TERM_CATEGORY: Readonly<Record<string, TermCategory>> = {
   // MARRIAGE
   "嫁娶": 'MARRIAGE', "纳采": 'MARRIAGE', "问名": 'MARRIAGE', "订盟": 'MARRIAGE',

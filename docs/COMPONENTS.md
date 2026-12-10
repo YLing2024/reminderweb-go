@@ -20,7 +20,7 @@
 | 组件 | 用途 | 关键 props（默认值） | 最小示例 | 注意事项 |
 |---|---|---|---|---|
 | `MonthCalendar` | 月历网格：农历/节气/节日副标签、今天/选中/事件点、休班徽标、展开/折叠单周。| `displayMonth`、`today`、`selectedDate`、`dayMap`、`holidays`、`collapsed`、`onCollapseChange`、`onDateSelected`、`onMonthChange` | `<MonthCalendar displayMonth={m} today={t} selectedDate={d} dayMap={dm} holidays={hs} collapsed={c} onCollapseChange={setC} onDateSelected={setD} onMonthChange={setM} />` | 根节点带 `data-no-swipe`，移动端页面横滑不会抢走月历内部切月/切周；网格固定 356px、单周 76px。|
-| `CalendarDetailCard` | 选中日详情：农历月日、节气/节日、干支三柱、距今天数、ISO 周/星座、宜忌预览。| `date`、`today`、`holidays` | `<CalendarDetailCard date={d} today={t} holidays={hs} />` | 只读卡（本期无黄历详情页）；宜忌两侧各最多 3 条，超长省略。|
+| `CalendarDetailCard` | 选中日详情：农历月日、节气/节日、干支三柱、距今天数、ISO 周/星座、宜忌预览。| `date`、`today`、`holidays`、`onOpenAlmanac?` | `<CalendarDetailCard date={d} today={t} holidays={hs} onOpenAlmanac={() => nav('/almanac?date=…')} />` | 只读卡；`onOpenAlmanac` 提供时底部显示「查看黄历」入口。宜忌两侧各最多 3 条，超长省略。|
 | `CalendarEventCard` | 当日事件卡：类型色竖条、标题、发生日期、备注、距今/区间第 N 天。| `occurrence`、`today`、`onOpen` | `<CalendarEventCard occurrence={o} today={t} onOpen={fn} />` | 农历事件日期用短农历格式；点击进入提醒详情。|
 
 ## 通用 UI（`ui.tsx`）
@@ -52,6 +52,18 @@
 | `WebDavSettings` | WebDAV / 自动同步总设置面板。| `onNotice`、`mode?` | `<WebDavSettings onNotice={fn} />` | 含中继开关；凭据不回显。|
 | `CloudBackupList` | 云端备份列表（恢复 / 删除）。| `files`、`onRestore`、`onDelete`、`busy` | `<CloudBackupList files={fs} onRestore={fn} onDelete={fn2} busy={b} />` | 供 `WebDavSettings` 复用。|
 | `SyncStatusPanel` | 同步状态摘要面板。| `loaded`、`error`、`enabled`、`status` | `<SyncStatusPanel loaded error={e} enabled={en} status={st} />` | `status` 为 null 时展示占位。|
+
+## 黄历与择吉（对应上游 `ui/calendar/AlmanacDetailScreen.kt` / `ZejiScreen.kt` / `ZejiDetailScreen.kt`）
+
+| 组件 | 用途 | 关键 props（默认值） | 最小示例 | 注意事项 |
+|---|---|---|---|---|
+| `ExplanationBubble` | 术语释义浮层：锚点上方优先、空间不足翻下方，水平夹在视口内。| `open`、`anchor`、`text`、`title?`、`onClose` | `<ExplanationBubble open={o} anchor={btnRef.current} title="值神" text={解释} onClose={fn} />` | Portal 到 `document.body` + `position: fixed`，不会被卡片 `overflow` 裁切；点外部 / Esc / 滚动关闭。对应上游 `AnchorBubble` + `ExplanationBubbleBody`。|
+| `ExplainChip` | 可点开的术语胶囊；无释义时保持外观但不可点。| `text`、`explanation`、`expanded`、`onToggle`、`onDismiss`、`bubbleTitle?` | `<ExplainChip text="嫁娶" explanation={tabooExplanation('嫁娶')} expanded={open} onToggle={fn} onDismiss={fn2} />` | 同一容器内应只允许一个展开；`explanation=null` 时不出现「暂无释义」。对应上游 `ExplainChip`。|
+| `AlmanacDateCard` | 黄历日期卡：大字公历日、农历月日/节气/节日、干支三柱、距今天数、周/星座/下一节气。| `date`、`today`、`almanac`、`dayInfo`、`onShiftDay` | `<AlmanacDateCard date={d} today={t} almanac={a} dayInfo={i} onShiftDay={fn} />` | 周末日号用主题色；`onShiftDay` 只应由滑轨当前页提供。对应上游 `AlmanacDateCard`。|
+| `AlmanacDateRail` | 三页滑轨：上一天/当天/下一天并排，跟手横移，松手补满一页切日；箭头直接切日。| `date`、`today`、`almanac`、`dayInfo`、`previous`、`next`、`onShiftDay` | `<AlmanacDateRail date={d} today={t} almanac={a} dayInfo={i} previous={p} next={n} onShiftDay={fn} />` | 相邻两天由父组件预计算，拖拽过程不重算黄历；提交阈值见 `lib/swipe.ts`。对应上游 `AlmanacDateCardRail`。|
+| `AlmanacTabooCard` | 宜/忌词条 + 「择日」入口。| `recommends`、`avoids`、`onZejiClick` | `<AlmanacTabooCard recommends={yi} avoids={ji} onZejiClick={fn} />` | 「宜」用 error 色徽标，「忌」用 onSurface 色；空列表由数据层统一成「无」。对应上游 `AlmanacTabooCard`。|
+| `AlmanacInfoCard` | 黄历信息：值神/星宿/建除/五行、吉神宜趋、凶神宜忌、冲煞/胎神、五方位、彭祖百忌。| `almanac` | `<AlmanacInfoCard almanac={a} />` | 单值格整格可点，神煞/彭祖逐词条可点；未收录神名不可点。对应上游 `AlmanacInfoCard`。|
+| `HourLuckCard` | 十二时辰吉凶：十二列「干支 + 吉凶」，当前时辰高亮，点列看钟点与宜忌。| `hours`、`highlightIndex` | `<HourLuckCard hours={a.hours} highlightIndex={currentHourIndex(h)} />` | 非今天传 `-1`；12 列在 375px 下仍单行不溢出。对应上游 `HourLuckCard`。|
 
 ## 分享与导出
 

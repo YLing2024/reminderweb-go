@@ -24,6 +24,9 @@ import { makeItem } from './test/factories';
 import AboutPage from './pages/AboutPage';
 import BackupPage from './pages/BackupPage';
 import DateCalculatorPage from './pages/DateCalculatorPage';
+import AlmanacPage from './pages/AlmanacPage';
+import ZejiPage from './pages/ZejiPage';
+import ZejiDetailPage from './pages/ZejiDetailPage';
 import DetailPage from './pages/DetailPage';
 import EditPage from './pages/EditPage';
 import HomePage from './pages/HomePage';
@@ -217,6 +220,12 @@ describe('移动端响应式：全部视图可渲染且无内联小字号', () =
     { name: '设置', html: () => renderAt('/settings', '/settings', createElement(SettingsPage)) },
     { name: '备份与恢复', html: () => renderAt('/backup', '/backup', createElement(BackupPage)) },
     { name: '日期计算', html: () => renderAt('/calculator', '/calculator', createElement(DateCalculatorPage)) },
+    { name: '黄历详情', html: () => renderAt('/almanac?date=2026-10-22', '/almanac', createElement(AlmanacPage)) },
+    { name: '择吉', html: () => renderAt('/zeji', '/zeji', createElement(ZejiPage)) },
+    {
+      name: '择吉详情',
+      html: () => renderAt('/zeji/%E5%AB%81%E5%A8%B6?recommended=1', '/zeji/:term', createElement(ZejiDetailPage)),
+    },
     { name: '搜索', html: () => renderAt('/search', '/search', createElement(SearchPage)) },
     { name: '标签管理', html: () => renderAt('/tags', '/tags', createElement(TagPage)) },
     { name: '详情', html: () => renderAt('/reminder/1', '/reminder/:id', createElement(DetailPage)) },

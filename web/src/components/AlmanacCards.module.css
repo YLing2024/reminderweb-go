@@ -1,0 +1,231 @@
+/* 黄历信息卡组：所有卡片共用 24px 圆角与半透明 surfaceVariant 底。 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--md-sys-color-surface-variant) 50%, transparent);
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.cardHint {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.tabooRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border-radius: 50%;
+  color: var(--md-sys-color-surface);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badgeRecommend {
+  background: var(--md-sys-color-error);
+}
+
+.badgeAvoid {
+  background: var(--md-sys-color-on-surface);
+}
+
+.chipFlow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.zejiButton {
+  min-height: 36px;
+  border: none;
+  border-radius: 18px;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cellGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.infoCell,
+.directionCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--md-sys-color-surface) 70%, transparent);
+  color: var(--md-sys-color-on-surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.directionCell {
+  align-items: center;
+  padding: 10px 6px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.infoCellActive {
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.cellLabel {
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.infoCellActive .cellLabel {
+  color: color-mix(in srgb, var(--md-sys-color-on-primary-container) 72%, transparent);
+}
+
+.cellValue {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.directionValue {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.directionRow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.chipSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--md-sys-color-surface) 70%, transparent);
+  min-width: 0;
+}
+
+.sectionLabel {
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.dotLucky,
+.dotUnlucky {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+}
+
+.dotLucky {
+  background: var(--md-sys-color-primary);
+}
+
+.dotUnlucky {
+  background: var(--md-sys-color-outline);
+}
+
+.hourGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0;
+}
+
+.hourColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 12px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.hourHighlighted {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.hourExpanded:not(.hourHighlighted) {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.hourGan,
+.hourZhi {
+  font-size: 12px;
+}
+
+.hourLuck {
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+.lucky {
+  color: var(--md-sys-color-primary);
+}
+
+.unlucky {
+  color: var(--md-sys-color-outline);
+}
+
+.hourLuckOnPrimary {
+  color: var(--md-sys-color-on-primary);
+}

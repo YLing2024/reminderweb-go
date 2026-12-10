@@ -114,6 +114,20 @@
   color: var(--md-sys-color-on-surface);
 }
 
+.almanacLink {
+  align-self: flex-start;
+  margin-top: 10px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
+  color: var(--md-sys-color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* 极窄屏：两侧各缩到最低 88px，仍保持单行不换行、不撑破卡片。 */
 @media (max-width: 359px) {
   .tabooRow {

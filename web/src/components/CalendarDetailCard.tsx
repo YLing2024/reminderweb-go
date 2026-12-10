@@ -4,7 +4,7 @@
  * 展示：大字农历月日、交节节气、节日、干支三柱与距今天数、ISO 周数/星座行、
  * 底部宜忌预览（横向单排，两侧各最多 3 条，文字超出省略）。
  *
- * 上游点击卡片进入黄历详情页；本期不实现黄历详情页，因此卡片只读、不设点击行为。
+ * 上游点击卡片进入黄历详情页；本组件在底部提供「查看黄历」入口（`onOpenAlmanac` 可选）。
  */
 import { useMemo } from 'react';
 import { dayAlmanac, dayTaboos, weekConstellationLine } from '../lib/almanac';
@@ -16,9 +16,11 @@ export interface CalendarDetailCardProps {
   date: LocalDate;
   today: LocalDate;
   holidays: HolidayMap;
+  /** 点击「查看黄历」；省略时不显示入口（保持只读预览）。 */
+  onOpenAlmanac?: () => void;
 }
 
-export function CalendarDetailCard({ date, today, holidays }: CalendarDetailCardProps) {
+export function CalendarDetailCard({ date, today, holidays, onOpenAlmanac }: CalendarDetailCardProps) {
   const almanac = useMemo(() => dayAlmanac(date, today, holidays), [date, today, holidays]);
   const [recommends, avoids] = useMemo(() => dayTaboos(date), [date]);
 
@@ -35,6 +37,11 @@ export function CalendarDetailCard({ date, today, holidays }: CalendarDetailCard
       </div>
       <p className={styles.weekLine}>{weekConstellationLine(date)}</p>
       <TabooPreview recommends={recommends} avoids={avoids} />
+      {onOpenAlmanac !== undefined && (
+        <button type="button" className={styles.almanacLink} onClick={onOpenAlmanac}>
+          查看黄历
+        </button>
+      )}
     </div>
   );
 }

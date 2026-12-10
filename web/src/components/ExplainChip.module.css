@@ -1,0 +1,29 @@
+/* 术语胶囊：未选中透明底描边，展开态 primaryContainer 实底（与上游同款反馈）。 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  max-width: 100%;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.chip:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.active {
+  border-color: color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}

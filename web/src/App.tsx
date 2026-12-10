@@ -19,6 +19,9 @@ const DetailPage = lazy(() => import('./pages/DetailPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
 const TagPage = lazy(() => import('./pages/TagPage'));
 const DateCalculatorPage = lazy(() => import('./pages/DateCalculatorPage'));
+const AlmanacPage = lazy(() => import('./pages/AlmanacPage'));
+const ZejiPage = lazy(() => import('./pages/ZejiPage'));
+const ZejiDetailPage = lazy(() => import('./pages/ZejiDetailPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const BackupPage = lazy(() => import('./pages/BackupPage'));
@@ -54,6 +57,9 @@ export default function App() {
               <Route path="/search" element={<LunarGate><SearchPage /></LunarGate>} />
               <Route path="/tags" element={<TagPage />} />
               <Route path="/calculator" element={<LunarGate><DateCalculatorPage /></LunarGate>} />
+              <Route path="/almanac" element={<LunarGate><AlmanacPage /></LunarGate>} />
+              <Route path="/zeji" element={<LunarGate><ZejiPage /></LunarGate>} />
+              <Route path="/zeji/:term" element={<LunarGate><ZejiDetailPage /></LunarGate>} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/backup" element={<BackupPage />} />
               <Route path="/about" element={<AboutPage />} />

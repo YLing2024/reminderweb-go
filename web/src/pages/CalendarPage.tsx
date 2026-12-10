@@ -8,7 +8,7 @@
  * 数据来源：提醒来自 zustand store；日历/节假日均为纯客户端能力，静态托管可用。
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowBackIcon, PlusIcon } from '../components/icons';
 import { ConfirmDialog, IconButton } from '../components/ui';
 import { MonthCalendar } from '../components/MonthCalendar';
@@ -32,7 +32,7 @@ import {
   saveHolidayNetworkGranted,
   syncHolidaysIfNeeded,
 } from '../lib/holiday';
-import { isEqual, toISODate, todayLocalDate, type LocalDate } from '../lib/local-date';
+import { isEqual, toISODate, todayLocalDate, tryParseLocalDate, type LocalDate } from '../lib/local-date';
 import { useHolidayDays } from '../lib/useHolidayDays';
 import { useReminderStore } from '../store/useReminderStore';
 import styles from './CalendarPage.module.css';
@@ -44,13 +44,16 @@ function monthIndex(month: YearMonth): number {
 /** 日历视图页；负责选中日/显示月状态、事件窗口与节假日同步。 */
 export default function CalendarPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const reminders = useReminderStore((state) => state.reminders);
   const holidays = useHolidayDays();
 
   // 今天只在首次渲染取一次，避免跨零点时整页事件重算。
   const [today] = useState<LocalDate>(() => todayLocalDate());
-  const [selectedDate, setSelectedDate] = useState<LocalDate>(today);
-  const [displayMonth, setDisplayMonth] = useState<YearMonth>(() => yearMonthOf(today));
+  // 从黄历页返回时带 `?date=`，首次进入按该日选中；非法/缺失回落到今天。
+  const initialDate = tryParseLocalDate(searchParams.get('date')) ?? today;
+  const [selectedDate, setSelectedDate] = useState<LocalDate>(initialDate);
+  const [displayMonth, setDisplayMonth] = useState<YearMonth>(() => yearMonthOf(initialDate));
   const [collapsed, setCollapsed] = useState(false);
   const [syncFailed, setSyncFailed] = useState(false);
   const [alertDismissed, setAlertDismissed] = useState(false);
@@ -173,7 +176,12 @@ export default function CalendarPage() {
         />
 
         <div className={styles.details}>
-          <CalendarDetailCard date={selectedDate} today={today} holidays={holidays} />
+          <CalendarDetailCard
+            date={selectedDate}
+            today={today}
+            holidays={holidays}
+            onOpenAlmanac={() => navigate(`/almanac?date=${toISODate(selectedDate)}`)}
+          />
           {selectedOccurrences.map((occurrence) => (
             <CalendarEventCard
               key={`${occurrence.item.id}_${toISODate(occurrence.calendarDate)}_${occurrence.kind}`}

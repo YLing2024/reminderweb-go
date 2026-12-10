@@ -1,0 +1,141 @@
+/* 日期卡与三页滑轨：滑轨横向裁切，卡片内边距与页面一致，窄屏不产生横向溢出。 */
+.rail {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  border-radius: 28px;
+}
+
+.track {
+  display: flex;
+  align-items: stretch;
+  width: 300%;
+  will-change: transform;
+}
+
+.panel {
+  flex: 0 0 33.3333%;
+  min-width: 0;
+  /* 相邻页之间留 16px 缝隙，拖拽时露出页面底色，读起来是两张独立卡片。 */
+  padding: 0 8px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 18px 16px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--md-sys-color-surface-variant) 50%, transparent);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.center {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.yearMonth {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.dayNumber {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--md-sys-color-on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.weekend {
+  color: var(--md-sys-color-primary);
+}
+
+.weekday {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.shiftButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--md-sys-color-surface-variant) 60%, transparent);
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+}
+
+.divider {
+  height: 1px;
+  margin: 14px 0 0;
+  background: color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent);
+}
+
+.bottomRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.lunarBlock {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.lunarLine {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--md-sys-color-primary);
+  overflow-wrap: anywhere;
+}
+
+.ganzhiLine {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.distance {
+  flex: none;
+  padding-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--md-sys-color-primary);
+}
+
+.metaLine {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 375px) {
+  .card {
+    padding: 14px 12px;
+  }
+
+  .dayNumber {
+    font-size: 46px;
+  }
+}

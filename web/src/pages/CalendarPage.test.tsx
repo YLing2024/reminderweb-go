@@ -30,4 +30,18 @@ describe('日历页可静态渲染（首屏不崩、关键信息齐全）', () =
     const html = render('/reminder/new?date=2026-11-07', '/reminder/new', createElement(EditPage));
     expect(html).toContain('2026-11-07');
   });
+
+  it('黄历/择吉进入新增页时按 ?title= 预填标题', () => {
+    const html = render(
+      `/reminder/new?date=2026-11-07&title=${encodeURIComponent('宜·嫁娶')}`,
+      '/reminder/new',
+      createElement(EditPage),
+    );
+    expect(html).toContain('宜·嫁娶');
+  });
+
+  it('从黄历返回时按 ?date= 选中同一天', () => {
+    const html = render('/calendar?date=2026-11-07', '/calendar', createElement(CalendarPage));
+    expect(html).toContain('2026/11');
+  });
 });
