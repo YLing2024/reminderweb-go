@@ -10,7 +10,7 @@
  * 例如 2023 年闰二月 → month = -2。
  */
 import type * as LunarJs from 'lunar-javascript';
-import { ld, toISODate, type LocalDate } from './local-date';
+import { daysBetween, ld, toISODate, type LocalDate } from './local-date';
 
 type LunarModule = typeof LunarJs;
 
@@ -194,7 +194,155 @@ export function ganZhiTriple(date: LocalDate): { year: string; month: string; da
   };
 }
 
+/** 单个时辰的原始黄历字段（黄历详情页「十二时辰吉凶」用）。 */
+export interface RawHourAlmanac {
+  /** 时干支，如「甲子」。 */
+  ganZhi: string;
+  /** 地支索引 0=子 … 11=亥。 */
+  branchIndex: number;
+  /** 时值神，如「青龙」。 */
+  tianShen: string;
+  /** 是否黄道吉时。 */
+  lucky: boolean;
+  /** 该时辰宜事；空列表统一为 ["无"]。 */
+  yi: string[];
+  /** 该时辰忌事；空列表统一为 ["无"]。 */
+  ji: string[];
+}
+
+/**
+ * 某日黄历详情页所需的原始字段（仅做语言层映射，不解民俗、不排版）。
+ *
+ * 与上游 `AlmanacData.fullAlmanac` 的取数边界一致：值神、星宿、建除、纳音、彭祖、
+ * 胎神、冲煞、宜忌、吉神凶煞全部来自历法库；五方位神与时辰吉凶的差异处理在
+ * `almanac-detail.ts` 完成。`getTimes()` 返回 13 项（末尾是次日早子时），这里只取前 12 项。
+ */
+export interface RawDayAlmanac {
+  yearGanZhi: string;
+  monthGanZhi: string;
+  dayGanZhi: string;
+  /** 农历月名（已映射冬月/腊月），如「九月」。 */
+  lunarMonthName: string;
+  /** 农历日名，如「十三」。 */
+  lunarDayName: string;
+  /** 日宜；空列表统一为 ["无"]。 */
+  yi: string[];
+  /** 日忌；空列表统一为 ["无"]。 */
+  ji: string[];
+  /** 吉神宜趋；占位「无」已剔除。 */
+  jiShen: string[];
+  /** 凶煞宜忌；占位「无」已剔除。 */
+  xiongSha: string[];
+  naYin: string;
+  zhiXing: string;
+  xiu: string;
+  xiuLuck: string;
+  tianShen: string;
+  tianShenType: string;
+  pengZuGan: string;
+  pengZuZhi: string;
+  tai: string;
+  /** 冲的生肖（不含「冲」字）。 */
+  chongShengXiao: string;
+  /** 煞方（不含「煞」字）。 */
+  sha: string;
+  /** 前 12 个时辰（子…亥）。 */
+  hours: RawHourAlmanac[];
+}
+
+/**
+ * 空宜忌列表统一显示为「无」。
+ *
+ * 上游 tyme4kt 对个别日子返回空数组，而安卓页在空列表时直接不渲染该行；本 Web 端
+ * 按任务口径统一成「无」，保证 118/120 一致之外的 2 天也有一致文案。
+ */
+function withNoneFallback(terms: string[]): string[] {
+  return terms.length === 0 ? ['无'] : terms;
+}
+
+/** 取某日黄历全部原始字段；需要 `isLunarReady()` 为真。 */
+export function rawDayAlmanac(date: LocalDate): RawDayAlmanac {
+  const lunar = lj().Solar.fromYmd(date.year, date.month, date.day).getLunar();
+  const times = lunar.getTimes().slice(0, 12);
+  return {
+    yearGanZhi: lunar.getYearInGanZhi(),
+    monthGanZhi: lunar.getMonthInGanZhi(),
+    dayGanZhi: lunar.getDayInGanZhi(),
+    lunarMonthName: mapMonthLabel(`${lunar.getMonthInChinese()}月`),
+    lunarDayName: lunar.getDayInChinese(),
+    yi: withNoneFallback(lunar.getDayYi()),
+    ji: withNoneFallback(lunar.getDayJi()),
+    // 库在无吉神/无凶煞时返回占位「无」，与空列表同义；界面用空列表显示「—」。
+    jiShen: lunar.getDayJiShen().filter((name) => name !== '无'),
+    xiongSha: lunar.getDayXiongSha().filter((name) => name !== '无'),
+    naYin: lunar.getDayNaYin(),
+    zhiXing: lunar.getZhiXing(),
+    xiu: lunar.getXiu(),
+    xiuLuck: lunar.getXiuLuck(),
+    tianShen: lunar.getDayTianShen(),
+    tianShenType: lunar.getDayTianShenType(),
+    pengZuGan: lunar.getPengZuGan(),
+    pengZuZhi: lunar.getPengZuZhi(),
+    tai: lunar.getDayPositionTai(),
+    chongShengXiao: lunar.getDayChongShengXiao(),
+    sha: lunar.getDaySha(),
+    hours: times.map((time) => ({
+      ganZhi: time.getGanZhi(),
+      branchIndex: time.getZhiIndex(),
+      tianShen: time.getTianShen(),
+      lucky: time.getTianShenLuck() === '吉',
+      yi: withNoneFallback(time.getYi()),
+      ji: withNoneFallback(time.getJi()),
+    })),
+  };
+}
+
+/**
+ * 六十甲子名称（index 0=甲子 … 59=癸亥）。冲干支需按六十循环 +6 计算，
+ * 与上游 `SixtyCycle.fromIndex(sixtyIndex(...))` 同口径。
+ */
+export function sixtyCycleName(index: number): string {
+  const list = lj().LunarUtil.JIA_ZI;
+  return list[((index % 60) + 60) % 60] ?? '甲子';
+}
+
+/**
+ * 距下一个节气的天数与节气名（上游口径：自次日起算，当天交节则取下一个节气）。
+ * 返回的 `days` 恒 ≥1。
+ */
+export function nextTermInfo(date: LocalDate): { name: string; days: number } {
+  const next = lj().Solar.fromYmd(date.year, date.month, date.day).getLunar().getNextJieQi(true);
+  const solar = next.getSolar();
+  const target = ld(solar.getYear(), solar.getMonth(), solar.getDay());
+  return { name: next.getName(), days: daysBetween(date, target) };
+}
+
+/**
+ * 静态宜忌术语全集：遍历 60 月干支 × 60 日干支（3600 组合）求并集。
+ *
+ * 上游 `AlmanacData.zejiTerms` 用 tyme4kt 静态 API 求并集，避免手维护术语清单；
+ * lunar-javascript 的 `LunarUtil.getDayYi/getDayJi` 是同一类静态查表，故口径一致。
+ * 结果含占位「无」与元规则项（诸事不宜/馀事勿取），由调用方过滤。
+ * 首次调用约几十毫秒，调用方需缓存（见 `zeji.ts`）。
+ */
+export function staticDayTabooUnions(): { recommends: string[]; avoids: string[] } {
+  const jiaZi = lj().LunarUtil.JIA_ZI;
+  const recommends = new Set<string>();
+  const avoids = new Set<string>();
+  for (const month of jiaZi) {
+    for (const day of jiaZi) {
+      for (const term of lj().LunarUtil.getDayYi(month, day)) recommends.add(term);
+      for (const term of lj().LunarUtil.getDayJi(month, day)) avoids.add(term);
+    }
+  }
+  // 词典序排序，保证择吉页分组内顺序稳定（与 Kotlin TreeSet 的自然序一致）。
+  const sort = (set: Set<string>): string[] =>
+    [...set].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return { recommends: sort(recommends), avoids: sort(avoids) };
+}
+
 export interface LunarMonthOption {
+
   /** 负数表示闰月。 */
   month: number;
   label: string;
