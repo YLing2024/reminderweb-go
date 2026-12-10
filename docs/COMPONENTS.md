@@ -9,11 +9,19 @@
 
 | 组件 | 用途 | 关键 props（默认值） | 最小示例 | 注意事项 |
 |---|---|---|---|---|
-| `HomeNav` | 首页顶部分类切换（倒计时 / 正数 / 生日）。| `category`、`onChange`、`hidden=false` | `<HomeNav category={c} onChange={setC} />` | `hidden` 为真时从视口隐藏但仍保留占位；`role` 用 tablist。|
+| `HomeNav` | 首页顶部分类切换（倒计时 / 正数 / 生日），可选追加「日历」入口。| `category`、`onChange`、`hidden=false`、`onOpenCalendar?` | `<HomeNav category={c} onChange={setC} onOpenCalendar={() => nav('/calendar')} />` | `hidden` 为真时从视口隐藏但仍保留占位；「日历」不是分类，不参与选中态。|
 | `SectionHeader` | 分组标题栏，支持折叠与计数。| `title`、`count`、`color`、`variant`、`collapsed`、`onToggle` | `<SectionHeader title="家人" count={3} color="#2196F3" variant="tag" collapsed={false} onToggle={fn} />` | `variant` 决定配色；折叠按钮带 `aria-expanded`。|
 | `ReminderCard` | 单条提醒卡片，展示倒计时与标签色。| `item`、`today`、`tagColor=null`、`large=false`、`onOpen`、`onRequestMenu?` | `<ReminderCard item={it} today={d} onOpen={fn} />` | `onRequestMenu` 提供右键 / 长按菜单点；不可用时省略。|
 | `ThemeToggle` | 明暗主题切换按钮。| 无 | `<ThemeToggle />` | 自读主题 store；带 `aria-label`。|
 | `ThemeController` | 无 UI：把主题设置同步到 `document`。| 无 | `<ThemeController />` | 在应用根部挂载一次即可。|
+
+## 日历视图
+
+| 组件 | 用途 | 关键 props（默认值） | 最小示例 | 注意事项 |
+|---|---|---|---|---|
+| `MonthCalendar` | 月历网格：农历/节气/节日副标签、今天/选中/事件点、休班徽标、展开/折叠单周。| `displayMonth`、`today`、`selectedDate`、`dayMap`、`holidays`、`collapsed`、`onCollapseChange`、`onDateSelected`、`onMonthChange` | `<MonthCalendar displayMonth={m} today={t} selectedDate={d} dayMap={dm} holidays={hs} collapsed={c} onCollapseChange={setC} onDateSelected={setD} onMonthChange={setM} />` | 根节点带 `data-no-swipe`，移动端页面横滑不会抢走月历内部切月/切周；网格固定 356px、单周 76px。|
+| `CalendarDetailCard` | 选中日详情：农历月日、节气/节日、干支三柱、距今天数、ISO 周/星座、宜忌预览。| `date`、`today`、`holidays` | `<CalendarDetailCard date={d} today={t} holidays={hs} />` | 只读卡（本期无黄历详情页）；宜忌两侧各最多 3 条，超长省略。|
+| `CalendarEventCard` | 当日事件卡：类型色竖条、标题、发生日期、备注、距今/区间第 N 天。| `occurrence`、`today`、`onOpen` | `<CalendarEventCard occurrence={o} today={t} onOpen={fn} />` | 农历事件日期用短农历格式；点击进入提醒详情。|
 
 ## 通用 UI（`ui.tsx`）
 
