@@ -114,18 +114,14 @@
   color: var(--md-sys-color-on-surface);
 }
 
-.almanacLink {
-  align-self: flex-start;
-  margin-top: 10px;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: none;
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
-  color: var(--md-sys-color-primary);
-  font-size: 12px;
-  font-weight: 600;
+/* 整卡可点（对齐上游 Modifier.clickable）：只给指针与焦点提示，不加视觉装饰。 */
+.clickable {
   cursor: pointer;
+}
+
+.clickable:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
 }
 
 /* 极窄屏：两侧各缩到最低 88px，仍保持单行不换行、不撑破卡片。 */

@@ -15,7 +15,14 @@ all: build
 $(WEB_DIST):
 	cd web && pnpm install --frozen-lockfile && pnpm run build
 
-web: $(WEB_DIST)
+# 前端产物必须每次随发布重建：上面这条规则把 web/dist/index.html 当文件目标，
+# 文件存在且无依赖时 make 会判定「已最新」而整段跳过 —— 结果只重编 Go、
+# 前端还是旧产物（2026-12-10 因此发生过一次陈旧发布）。
+# 这里让 web 无条件执行构建，代价约十秒，换取「make build 即完整构建」。
+.PHONY: web-force
+web: web-force
+web-force:
+	cd web && pnpm install --frozen-lockfile && pnpm run build
 
 build: web
 	CGO_ENABLED=0 go build $(GOFLAGS) -ldflags "$(LDFLAGS)" -o $(BINARY) ./cmd/reminderweb-go
