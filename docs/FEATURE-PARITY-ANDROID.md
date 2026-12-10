@@ -107,10 +107,11 @@
 - 顶栏含「今天」与「添加提醒」（自动填标题）。
 - 路由：`/almanac?date=YYYY-MM-DD`；实现见 `web/src/pages/AlmanacPage.tsx`。
 
-### 5.3 择吉页
+### 5.3 择吉页 ✅
 - 按分类汇总宜忌术语，分「推荐 / 避忌」两组。
 - 支持关键词搜索并高亮匹配、按分类快速跳转。
 - 择吉详情：默认查近三个月，支持「只看周末」筛选，附白话解释。
+- 路由：`/zeji`、`/zeji/:term?recommended=0|1`；实现见 `web/src/pages/ZejiPage.tsx` 与 `ZejiDetailPage.tsx`。
 
 ### 5.4 验收标准
 - [ ] 节假日徽标与官方数据一致（抽查 2026 春节、国庆调休）。
