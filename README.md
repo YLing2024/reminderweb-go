@@ -2,6 +2,11 @@
 
 纪念日提醒（ReminderWeb）后端的 Go 重写。前端为原样的 React PWA，产物经 `//go:embed` 打进单个二进制。
 
+> 本项目启发自开源安卓应用 [`ybhgl/Reminder`](https://github.com/ybhgl/Reminder)
+> （一款简洁的纪念日 / 倒数日管理应用，Kotlin，GPL-3.0）：条目数据形状、备份包格式、
+> 黄历宜忌术语与释义均以上游为准。Web 端的取舍与差异见
+> [`docs/FEATURE-PARITY-ANDROID.md`](docs/FEATURE-PARITY-ANDROID.md)。
+
 本仓库是既有 Node 实现的 Go 版本，行为逐条对齐；与前端的 HTTP 契约见 [`docs/API.md`](docs/API.md)，
 前端可复用组件见 [`docs/COMPONENTS.md`](docs/COMPONENTS.md)。
 
@@ -121,6 +126,23 @@ go run . --sqlite /path/to/reminder.db --dsn '…' --verify
 `public, max-age=3600`，仅 SPA 回退与目录根为 `no-cache`）。默认端口 `18940`、完整对照矩阵与复现脚本见
 [`docs/ROUTE-PARITY.md`](docs/ROUTE-PARITY.md)。运行时行为无有意差异，仅构建方式不同
 （`CGO_ENABLED=0` 静态二进制）；逐条复核记录见 [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md)。
+
+## 由来与致谢
+
+本项目的产品形态、数据模型与相当一部分文案启发自开源安卓应用
+[`ybhgl/Reminder`](https://github.com/ybhgl/Reminder)（一款简洁的纪念日 / 倒数日管理应用，
+Kotlin 编写，GPL-3.0）：
+
+| 沿用自上游 | 说明 |
+|---|---|
+| 条目数据形状 | 纪念日 / 倒数日 / 生日的字段语义与建模方式 |
+| 备份包格式 | `metadata.json` + 可选 `images/`，AES-256-CBC + PKCS7，与安卓端双向互通 |
+| 黄历与择吉 | 宜忌术语、神煞 / 值神 / 建除释义、择吉筛选逻辑 |
+
+上游是 Android 原生应用，小组件、生物识别、禁止截屏等平台专有能力本 Web 版不复刻，
+逐项差异与取舍见 [`docs/FEATURE-PARITY-ANDROID.md`](docs/FEATURE-PARITY-ANDROID.md)。
+
+上游以 GPL-3.0 发布，本项目同样采用 GPL-3.0。
 
 ## 许可
 
