@@ -19,7 +19,7 @@
 
 | 组件 | 用途 | 关键 props（默认值） | 最小示例 | 注意事项 |
 |---|---|---|---|---|
-| `MonthCalendar` | 月历网格：农历/节气/节日副标签、今天/选中/事件点、休班徽标、展开/折叠单周。| `displayMonth`、`today`、`selectedDate`、`dayMap`、`holidays`、`collapsed`、`onCollapseChange`、`onDateSelected`、`onMonthChange` | `<MonthCalendar displayMonth={m} today={t} selectedDate={d} dayMap={dm} holidays={hs} collapsed={c} onCollapseChange={setC} onDateSelected={setD} onMonthChange={setM} />` | 根节点带 `data-no-swipe`，移动端页面横滑不会抢走月历内部切月/切周；网格固定 356px、单周 76px。|
+| `MonthCalendar` | 月历网格：公历日 + 农历 + 节气 + 节日四层信息、今天/选中/事件点、休班徽标、横滑预览相邻月、折叠单周。| `displayMonth`、`today`、`selectedDate`、`dayMap`、`holidays`、`collapsed`、`onCollapseChange`、`onDateSelected`、`onMonthChange` | `<MonthCalendar displayMonth={m} today={t} selectedDate={d} dayMap={dm} holidays={hs} collapsed={c} onCollapseChange={setC} onDateSelected={setD} onMonthChange={setM} />` | 根节点带 `data-no-swipe`，移动端页面横滑不抢月历手势；展开高度按当月实际周数（4/5/6）计算，单周 92px；节气用 tertiary、节日用 primary；折叠手柄仅窄屏显示。|
 | `CalendarDetailCard` | 选中日详情：农历月日、节气/节日、干支三柱、距今天数、ISO 周/星座、宜忌预览。| `date`、`today`、`holidays`、`onOpenAlmanac?` | `<CalendarDetailCard date={d} today={t} holidays={hs} onOpenAlmanac={() => nav('/almanac?date=…')} />` | 只读卡；`onOpenAlmanac` 提供时底部显示「查看黄历」入口。宜忌两侧各最多 3 条，超长省略。|
 | `CalendarEventCard` | 当日事件卡：类型色竖条、标题、发生日期、备注、距今/区间第 N 天。| `occurrence`、`today`、`onOpen` | `<CalendarEventCard occurrence={o} today={t} onOpen={fn} />` | 农历事件日期用短农历格式；点击进入提醒详情。|
 
