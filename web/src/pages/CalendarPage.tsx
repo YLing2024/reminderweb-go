@@ -1,15 +1,15 @@
 /**
  * 日历视图页（对齐上游 `ui/calendar/CalendarScreen.kt`）。
  *
- * 结构：顶栏（月份标题/日期选择、「今」、添加）→ 月历网格 → 农历详情卡 →
- * 当日事件列表 → 「添加提醒」卡。节假日数据在进入页面时按授权同步，
+ * 结构：顶栏（「今」、添加）→ 月份切换行（左右箭头 + 日期选择）→ 月历网格 →
+ * 农历详情卡 → 当日事件列表 → 「添加提醒」卡。节假日数据在进入页面时按授权同步，
  * 失败只在页内提示重试/忽略，不阻塞日历。
  *
  * 数据来源：提醒来自 zustand store；日历/节假日均为纯客户端能力，静态托管可用。
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowBackIcon, PlusIcon } from '../components/icons';
+import { ArrowBackIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../components/icons';
 import { ConfirmDialog, IconButton } from '../components/ui';
 import { MonthCalendar } from '../components/MonthCalendar';
 import { CalendarDetailCard } from '../components/CalendarDetailCard';
@@ -76,6 +76,18 @@ export default function CalendarPage() {
     if (isHolidayNetworkGranted() === true) void runSync();
   }, [runSync]);
 
+  // 桌面端不提供折叠（需求 3.4）：窗口跨回桌面断点时强制展开，避免窄屏折叠态残留。
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(min-width: 600px)');
+    const apply = () => {
+      if (query.matches) setCollapsed(false);
+    };
+    apply();
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, []);
+
   // 事件窗口：显示月与选中日所在月的并集前后各扩一个月，
   // 保证滑到远离选中日的月份时，选中日的事件卡仍完整。
   const selectedMonth = useMemo(() => yearMonthOf(selectedDate), [selectedDate]);
@@ -118,6 +130,32 @@ export default function CalendarPage() {
           <IconButton label="返回首页" onClick={() => navigate('/')}>
             <ArrowBackIcon />
           </IconButton>
+          <h1 className={styles.title}>日历</h1>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.todayButton}
+              aria-label="回到今天"
+              aria-current={isEqual(selectedDate, today) ? 'date' : undefined}
+              onClick={() => handleDateSelected(today)}
+            >
+              今
+            </button>
+            <button type="button" className={styles.addButton} aria-label="添加提醒" onClick={handleAdd}>
+              <PlusIcon width={22} height={22} />
+            </button>
+          </div>
+        </header>
+
+        <div className={styles.monthSwitch}>
+          <button
+            type="button"
+            className={styles.arrowButton}
+            aria-label="上个月"
+            onClick={() => handleMonthChange(yearMonthAdd(displayMonth, -1))}
+          >
+            <ChevronLeftIcon />
+          </button>
           <label className={styles.monthTitle}>
             <span>{`${displayMonth.year}/${String(displayMonth.month).padStart(2, '0')}`}</span>
             <input
@@ -126,30 +164,20 @@ export default function CalendarPage() {
               aria-label="选择日期"
               value={toISODate(selectedDate)}
               onChange={(event) => {
-                const next = event.target.value;
-                if (next === '') return;
-                const [year, month, day] = next.split('-').map(Number);
-                if (year === undefined || month === undefined || day === undefined) return;
-                handleDateSelected({ year, month, day });
+                const next = tryParseLocalDate(event.target.value);
+                if (next !== null) handleDateSelected(next);
               }}
             />
           </label>
-          <div className={styles.actions}>
-            {!isEqual(selectedDate, today) && (
-              <button
-                type="button"
-                className={styles.todayButton}
-                aria-label="回到今天"
-                onClick={() => handleDateSelected(today)}
-              >
-                今
-              </button>
-            )}
-            <button type="button" className={styles.addButton} aria-label="添加提醒" onClick={handleAdd}>
-              <PlusIcon width={22} height={22} />
-            </button>
-          </div>
-        </header>
+          <button
+            type="button"
+            className={styles.arrowButton}
+            aria-label="下个月"
+            onClick={() => handleMonthChange(yearMonthAdd(displayMonth, 1))}
+          >
+            <ChevronRightIcon />
+          </button>
+        </div>
 
         {syncFailed && !alertDismissed && (
           <div className={styles.alert} role="status">

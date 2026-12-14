@@ -26,6 +26,13 @@ describe('日历页可静态渲染（首屏不崩、关键信息齐全）', () =
     expect(html).toContain('周');
   });
 
+  it('月份切换有左右箭头，且「今」按钮常驻', () => {
+    const html = render('/calendar', '/calendar', createElement(CalendarPage));
+    expect(html).toContain('aria-label="上个月"');
+    expect(html).toContain('aria-label="下个月"');
+    expect(html).toContain('aria-label="回到今天"');
+  });
+
   it('从日历进入新增页时按 ?date= 预填所选日期', () => {
     const html = render('/reminder/new?date=2026-11-07', '/reminder/new', createElement(EditPage));
     expect(html).toContain('2026-11-07');

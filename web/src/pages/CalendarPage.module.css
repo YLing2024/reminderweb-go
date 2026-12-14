@@ -17,11 +17,51 @@
   min-height: 56px;
 }
 
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+/* 月份切换行：左右箭头 + 可唤起日期选择器的月份标题（需求 3.3 / 3.5）。 */
+.monthSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+}
+
+.arrowButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  cursor: pointer;
+}
+
+.arrowButton:hover {
+  background: var(--app-tint-strong);
+}
+
 .monthTitle {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex: none;
+  min-width: 104px;
   font-size: 24px;
   line-height: 1.2;
   font-weight: 700;
