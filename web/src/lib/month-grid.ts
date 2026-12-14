@@ -5,8 +5,9 @@
  * 依赖按需载入的 lunar-javascript（`lib/lunar`），调用前必须保证 `ensureLunar()` 完成。
  *
  * 关键口径：
- * - 网格周日为首列，行数 = 覆盖当月全部日期的完整周数（5 或 6 行）；
- * - 副标签优先级：交节节气 > 公历节日 > 农历节日 > 法定节假日连休区间 > 农历日；
+ * - 网格周日为首列，行数 = 覆盖当月全部日期的完整周数（通常 5/6 行，2 月可能 4 行）；
+ * - 月历格同时保留「农历 / 节气 / 节日」三层，供 UI 分色显示；副标签保持旧优先级：
+ *   交节节气 > 公历节日 > 农历节日 > 法定节假日连休区间 > 农历日；
  * - 法定节假日只在「区间首日且区间内没有节日本体日」时挂名，避免春节/清明重复显示。
  */
 import type { HolidayDay, HolidayMap } from './holiday';
@@ -28,6 +29,13 @@ export type DayCellLabelKind = 'TERM' | 'FESTIVAL' | 'HOLIDAY' | 'LUNAR';
 export interface CalendarDayCell {
   date: LocalDate;
   inMonth: boolean;
+  /** 农历单行文本：初一显示月名（含闰月），其余显示日名。 */
+  lunarLabel: string;
+  /** 当天交节节气名；非交节日为 null。 */
+  term: string | null;
+  /** 当天节日名（公历节日优先、农历节日次之）；无节日为 null。 */
+  festival: string | null;
+  /** 兼容旧详情卡/黄历的「优先级副标签」。 */
   subLabel: string;
   subKind: DayCellLabelKind;
   isWeekend: boolean;
@@ -185,6 +193,55 @@ export function subLabel(
 }
 
 /**
+ * 单格聚合：一次取齐农历、节气、节日与旧副标签，避免同一日重复调用日历库。
+ * `inMonth=false` 的补位格仍保留完整信息，只是 UI 降低不透明度。
+ */
+function buildDayCell(
+  date: LocalDate,
+  inMonth: boolean,
+  dayMap: ReadonlyMap<string, unknown>,
+  holidays: HolidayMap,
+  coveredYears: Set<number>,
+): CalendarDayCell {
+  const display = lunarDisplay(date);
+  const lunarLabel = display.day === 1 ? display.monthLabel : display.dayLabel;
+  const rawTerm = jieQiOfDay(date);
+  const term = rawTerm === '' ? null : rawTerm;
+  const festival = solarFestivals(date)[0] ?? lunarFestivals(date)[0] ?? null;
+
+  // 旧副标签优先级保持不变：节气 > 公历/农历节日 > 法定连休名 > 农历日。
+  let label = lunarLabel;
+  let kind: DayCellLabelKind = 'LUNAR';
+  if (term !== null) {
+    label = term;
+    kind = 'TERM';
+  } else if (festival !== null) {
+    label = festival;
+    kind = 'FESTIVAL';
+  } else {
+    const holiday = holidayRunLabelOf(date, holidays, coveredYears);
+    if (holiday !== null) {
+      label = holiday;
+      kind = 'HOLIDAY';
+    }
+  }
+
+  const holiday = holidays.get(toISODate(date));
+  return {
+    date,
+    inMonth,
+    lunarLabel,
+    term,
+    festival,
+    subLabel: label,
+    subKind: kind,
+    isWeekend: weekdayIndex(date) === 0 || weekdayIndex(date) === 6,
+    hasEvent: dayMap.has(toISODate(date)),
+    holidayMark: holiday === undefined ? null : holiday.isOffDay,
+  };
+}
+
+/**
  * 构建 month 的网格（周日首列、周六收尾，行数=覆盖当月所有日期的完整周数）。
  * 例：2026-09（1 日周二 / 30 日周三）→ 8/30(日)~10/3(六) 共 5 周；
  * 2026-10（31 日恰为周六）→ 9/27(日)~10/31(六) 共 5 周，不补次月日期。
@@ -202,17 +259,38 @@ export function buildMonthCells(
   const cells: CalendarDayCell[] = [];
   for (let index = 0; index < totalCells; index += 1) {
     const date = plusDays(start, index);
-    const [label, kind] = subLabel(date, holidays, coveredYears);
-    const holiday = holidays.get(toISODate(date));
-    cells.push({
-      date,
-      inMonth: date.year === month.year && date.month === month.month,
-      subLabel: label,
-      subKind: kind,
-      isWeekend: weekdayIndex(date) === 0 || weekdayIndex(date) === 6,
-      hasEvent: dayMap.has(toISODate(date)),
-      holidayMark: holiday === undefined ? null : holiday.isOffDay,
-    });
+    cells.push(
+      buildDayCell(
+        date,
+        date.year === month.year && date.month === month.month,
+        dayMap,
+        holidays,
+        coveredYears,
+      ),
+    );
+  }
+  return cells;
+}
+
+/** 某日所在周的周日（折叠周条与横滑切周的统一起点）。 */
+export function weekStartOf(date: LocalDate): LocalDate {
+  return plusDays(date, -weekdayIndex(date));
+}
+
+/**
+ * 构建以 weekStart（周日）开始的 7 天单周条。
+ * 折叠态跨月时直接按连续 7 天取数，不依赖某个月的网格补位，切周不会跳日。
+ */
+export function buildWeekCells(
+  weekStart: LocalDate,
+  dayMap: ReadonlyMap<string, unknown> = new Map(),
+  holidays: HolidayMap = new Map<string, HolidayDay>(),
+): CalendarDayCell[] {
+  const coveredYears = coveredYearsOf(holidays);
+  const cells: CalendarDayCell[] = [];
+  for (let index = 0; index < 7; index += 1) {
+    const date = plusDays(weekStart, index);
+    cells.push(buildDayCell(date, true, dayMap, holidays, coveredYears));
   }
   return cells;
 }
@@ -239,9 +317,23 @@ export function datePreservingDayOfMonth(month: YearMonth, dayOfMonth: number): 
   return ld(month.year, month.month, safeDay);
 }
 
-/** 展开态统一高度（6 行 × 56dp + 上下 10dp），与上游 `EXPANDED_GRID_HEIGHT_DP` 一致。 */
-export const EXPANDED_GRID_HEIGHT_DP = 356;
-/** 收缩态高度（仅选中行 56dp + 上下 10dp）。 */
-export const COLLAPSED_GRID_HEIGHT_DP = 76;
-/** 单周行高。 */
-export const WEEK_ROW_HEIGHT_DP = 56;
+/**
+ * 单周行高。72px 而非上游 56dp：月历格要同时容纳公历日、农历、节气、节日四层，
+ * 且 12px 字号下限下三行副文本约占 39px，56px 会与事件圆点/休班徽标挤在一起。
+ */
+export const WEEK_ROW_HEIGHT_DP = 72;
+/** 网格上下内边距（与 MonthCalendar.module.css 的 padding: 10px 8px 对齐）。 */
+export const GRID_VERTICAL_PADDING_DP = 10;
+/** 展开态最大高度（6 行 + 上下内边距），仅作上限参考，实际高度按当月周数取。 */
+export const EXPANDED_GRID_HEIGHT_DP = WEEK_ROW_HEIGHT_DP * 6 + GRID_VERTICAL_PADDING_DP * 2;
+/** 折叠态高度（单周行 + 上下内边距）。 */
+export const COLLAPSED_GRID_HEIGHT_DP = WEEK_ROW_HEIGHT_DP + GRID_VERTICAL_PADDING_DP * 2;
+
+/**
+ * 按月实际周数计算网格高度：4/5/6 行分别取对应高度，避免 5 行月被固定 6 行高度
+ * 摊出多余空白（需求 3.4）。行数先夹到 1~6，防止脏数据产生负高度。
+ */
+export function gridHeightForRows(rows: number): number {
+  const safeRows = Math.min(6, Math.max(1, Math.trunc(rows)));
+  return safeRows * WEEK_ROW_HEIGHT_DP + GRID_VERTICAL_PADDING_DP * 2;
+}

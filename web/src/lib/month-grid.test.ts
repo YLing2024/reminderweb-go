@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildMonthCells,
+  buildWeekCells,
   datePreservingDayOfMonth,
   EXPANDED_GRID_HEIGHT_DP,
+  gridHeightForRows,
   intrinsicLabel,
   subLabel,
   weekCountFor,
   weekIndexFor,
+  weekStartOf,
   yearMonthAdd,
   ym,
   type CalendarDayCell,
@@ -99,6 +102,38 @@ describe('副标签优先级（节气 > 公历节日 > 农历节日 > 农历日�
   it('2026-02-16 除夕、2026-02-17 春节均为节日本体日', () => {
     expect(subLabel(ld(2026, 2, 16))).toEqual(['除夕', 'FESTIVAL']);
     expect(subLabel(ld(2026, 2, 17))).toEqual(['春节', 'FESTIVAL']);
+  });
+});
+
+describe('月历格四层信息（公历日 / 农历 / 节气 / 节日）', () => {
+  it('2026-02-17 春节：农历正月 + 节日春节，节气为空', () => {
+    const cell = cellOf(buildMonthCells(ym(2026, 2)), ld(2026, 2, 17));
+    expect(cell.date.day).toBe(17);
+    expect(cell.lunarLabel).toBe('正月');
+    expect(cell.term).toBeNull();
+    expect(cell.festival).toBe('春节');
+  });
+
+  it('2026-04-05 清明：节气清明独立成层，不与农历文本混用', () => {
+    const cell = cellOf(buildMonthCells(ym(2026, 4)), ld(2026, 4, 5));
+    expect(cell.lunarLabel).toBe('十八');
+    expect(cell.term).toBe('清明');
+    expect(cell.festival).toBeNull();
+    expect(cell.subLabel).toBe('清明');
+  });
+
+  it('2026-09-25 中秋：农历十五 + 节日中秋节', () => {
+    const cell = cellOf(buildMonthCells(ym(2026, 9)), ld(2026, 9, 25));
+    expect(cell.lunarLabel).toBe('十五');
+    expect(cell.term).toBeNull();
+    expect(cell.festival).toBe('中秋节');
+  });
+
+  it('普通日仍保留农历日名，且三层文本都不为空字符串', () => {
+    const cell = cellOf(buildMonthCells(ym(2026, 11)), ld(2026, 11, 2));
+    expect(cell.lunarLabel.length).toBeGreaterThan(0);
+    expect(cell.term).toBeNull();
+    expect(cell.festival).toBeNull();
   });
 });
 
@@ -220,14 +255,36 @@ describe('周数与行号', () => {
     expect(weekIndexFor(date)).toBe(rows.findIndex((row) => row.some((cell) => toISODate(cell.date) === toISODate(date))));
   });
 
-  it('展开态固定 6 行高度，任意月份自然高度均不超过', () => {
-    expect(EXPANDED_GRID_HEIGHT_DP).toBe(356);
+  it('展开按当月实际周数取高，5 行月不再套用 6 行高度', () => {
+    // 6 行仍是上限；5 行月必须比它矮一行（72px），不能留下多余空白行。
+    expect(EXPANDED_GRID_HEIGHT_DP).toBe(6 * 72 + 2 * 10);
+    expect(gridHeightForRows(5)).toBe(5 * 72 + 2 * 10);
+    expect(gridHeightForRows(4)).toBe(4 * 72 + 2 * 10);
+    expect(gridHeightForRows(5)).toBeLessThan(EXPANDED_GRID_HEIGHT_DP);
     for (let year = 2025; year <= 2027; year += 1) {
       for (let month = 1; month <= 12; month += 1) {
-        const natural = weekCountFor(ym(year, month)) * 56 + 2 * 10;
-        expect(natural).toBeLessThanOrEqual(EXPANDED_GRID_HEIGHT_DP);
+        const rows = weekCountFor(ym(year, month));
+        expect(gridHeightForRows(rows)).toBe(rows * 72 + 20);
       }
     }
+  });
+
+  it('2026-02 恰为 4 个完整周时不补空白行', () => {
+    const cells = buildMonthCells(ym(2026, 2));
+    expect(weekCountFor(ym(2026, 2))).toBe(4);
+    expect(cells).toHaveLength(28);
+    expect(gridHeightForRows(4)).toBe(4 * 72 + 20);
+  });
+
+  it('折叠周条固定 7 天，跨月仍从周日连续取数', () => {
+    // 2026-12-01 为周二，所在周从 11-29(日) 开始；周条应跨月连续，不补齐位空格。
+    const start = weekStartOf(ld(2026, 12, 1));
+    expect(start).toEqual(ld(2026, 11, 29));
+    const cells = buildWeekCells(start);
+    expect(cells).toHaveLength(7);
+    expect(cells[0]!.date).toEqual(ld(2026, 11, 29));
+    expect(cells[6]!.date).toEqual(ld(2026, 12, 5));
+    expect(cells.every((cell) => cell.inMonth)).toBe(true);
   });
 
   it('月份切换跨年边界正确（1 月向前、12 月向后）', () => {

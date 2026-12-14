@@ -1,7 +1,10 @@
 /*
- * 月历网格样式（对齐上游 MonthCalendar.kt 的取色与几何口径）。
- * 展开态固定 356px（6 行 × 56 + 上下 10），5 行月由 space-evenly 分摊；
- * 收缩态 76px（单行 56 + 上下 10）。列宽用 minmax(0, 1fr) 保证 375px 无横向溢出。
+ * 月历网格样式。
+ *
+ * 几何：列宽 minmax(0,1fr) 保证 375px 无横向溢出；行高由 TS 的
+ * WEEK_ROW_HEIGHT_DP（72px）与当月实际周数共同决定，5 行月不再被固定 6 行摊出空白。
+ * 手势：三页轨道横向跟手预览相邻月，纵向由页面滚动；折叠手柄仅窄屏显示。
+ * 配色：农历走次要色，节气走 tertiary，节日走 primary，三者互不占用同一变量。
  */
 .surface {
   width: 100%;
@@ -23,22 +26,39 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
+/* 三页轨道：每个 panel 恰为视口宽，当前页停在中页（-33.3333%）。 */
+.viewport {
+  overflow: hidden;
+  transition: height 0.22s ease;
+  touch-action: pan-y;
+  overscroll-behavior-x: contain;
+}
+
+.viewportDragging {
+  user-select: none;
+  cursor: grabbing;
+}
+
+.track {
+  display: flex;
+  width: 300%;
+  transform: translate3d(-33.3333%, 0, 0);
+  will-change: transform;
+}
+
+.panel {
+  flex: none;
+  width: 33.3333%;
+  min-width: 0;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-auto-rows: 56px;
-  align-content: space-evenly;
-  height: 356px;
-  padding: 10px 8px;
   box-sizing: border-box;
+  padding: 10px 8px;
   overflow: hidden;
-  transition: height 0.2s ease;
-}
-
-.gridCollapsed {
-  height: 76px;
-  grid-auto-rows: 56px;
-  align-content: center;
+  transition: height 0.22s ease;
 }
 
 .cell {
@@ -48,10 +68,10 @@
   align-items: center;
   justify-content: flex-start;
   width: 100%;
-  height: 52px;
+  height: calc(100% - 4px);
   box-sizing: border-box;
   margin: 2px 0;
-  padding: 3px 0 0;
+  padding: 1px 0 2px;
   border: 2px solid transparent;
   border-radius: 12px;
   background: transparent;
@@ -66,13 +86,9 @@
   outline-offset: -2px;
 }
 
-/* 今天：强调色填充方块；选中日：强调色描边（互不覆盖）。 */
-.today {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-}
-
+/* 选中日：淡主题底 + 主题色描边；今天不再用整格填充，避免压掉节气的 tertiary 色。 */
 .selected {
+  background: var(--app-tint-strong);
   border-color: var(--md-sys-color-primary);
 }
 
@@ -85,52 +101,67 @@
 }
 
 .dayNumber {
-  /* 15px 而非 16px：375px 下两格数字约 15px 宽，右上角 14px「休/班」徽标才不压住末位数字。 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
   font-size: 15px;
   line-height: 20px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
+/* 今天独立标记：日号外圈描边（与选中日的格面高亮互不覆盖）。 */
 .today .dayNumber {
+  border: 1px solid var(--md-sys-color-primary);
+  border-radius: 50%;
   font-weight: 700;
+  color: var(--md-sys-color-primary);
 }
 
-.subLabel {
+.lunarLabel,
+.termLabel,
+.festivalLabel {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  line-height: 14px;
+  line-height: 13px;
+  text-align: center;
+}
+
+.lunarLabel {
   color: var(--md-sys-color-on-surface-variant);
 }
 
-/* 节气 / 公历节日 / 农历节日 / 法定节假日一律强调色，仅普通农历日保持灰色。 */
-.subEmphasis {
+/* 节气与节日必须不同主题色：节气 tertiary、节日 primary。 */
+.termLabel {
+  color: var(--md-sys-color-tertiary);
+  font-weight: 600;
+}
+
+.festivalLabel {
   color: var(--md-sys-color-primary);
+  font-weight: 600;
 }
 
-.today .subLabel {
-  color: color-mix(in srgb, var(--md-sys-color-on-primary) 90%, transparent);
-}
-
-.outside .subLabel {
+.outside .lunarLabel,
+.outside .termLabel,
+.outside .festivalLabel {
   color: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 35%, transparent);
 }
 
+/* 多个提醒合并为一个圆点，不显示数量、不撑破格子。 */
 .dot {
   position: absolute;
   bottom: 3px;
-  left: 50%;
+  left: 4px;
   width: 4px;
   height: 4px;
-  margin-left: -2px;
   border-radius: 50%;
-  background: var(--md-sys-color-on-surface-variant);
-}
-
-.today .dot {
-  background: var(--md-sys-color-on-primary);
+  background: var(--md-sys-color-primary);
 }
 
 /* 休 / 班徽标：上游为 7sp 小圆，Web 受可见字号下限约束放大到 14px。 */
@@ -168,6 +199,7 @@
   border: none;
   background: transparent;
   cursor: pointer;
+  touch-action: none;
 }
 
 .handleBar {
@@ -175,4 +207,11 @@
   height: 4px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 40%, transparent);
+}
+
+/* 桌面端不提供折叠（需求 3.4 平台差异）：隐藏手柄，折叠态由页面在断点切换时复位。 */
+@media (min-width: 600px) {
+  .handle {
+    display: none;
+  }
 }
