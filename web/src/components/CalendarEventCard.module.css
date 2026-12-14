@@ -22,20 +22,23 @@
   flex: none;
   width: 4px;
   border-radius: 2px;
+  /* 颜色由类型类（.annual/.countUp/.birthday）的 color 提供 */
+  background: currentColor;
 }
 
+/* 类型色同时用于左侧色条和「天数」数字：
+   色条要背景色，数字要文字色。原先两个都设 background + color 同色，
+   数字被自己的背景盖住（蓝块/红块里看不见数字）。这里拆开：
+   类型类只给 color，色条用 currentColor 取色。 */
 .annual {
-  background: var(--type-annual);
   color: var(--type-annual);
 }
 
 .countUp {
-  background: var(--type-count-up);
   color: var(--type-count-up);
 }
 
 .birthday {
-  background: var(--type-birthday);
   color: var(--type-birthday);
 }
 
