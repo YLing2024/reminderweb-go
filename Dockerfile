@@ -2,10 +2,10 @@
 # 前端产物经 go:embed 打进二进制，运行镜像只需二进制本身。
 FROM node:24-bookworm AS web
 WORKDIR /src
-COPY web/package.json web/package-lock.json ./
-RUN npm ci --no-audit --no-fund
+COPY web/package.json web/pnpm-lock.yaml ./
+RUN npm i -g pnpm@12.14.0 && pnpm install --frozen-lockfile
 COPY web/ ./
-RUN npm run build
+RUN pnpm run build
 
 FROM golang:1.26-bookworm AS build
 WORKDIR /src
